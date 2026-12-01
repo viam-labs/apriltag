@@ -14,11 +14,13 @@ if ! python3 -m venv $VENV_NAME >/dev/null 2>&1; then
         if ! command -v $SUDO >/dev/null; then
             SUDO=""
         fi
-		if ! apt info python3-venv >/dev/null 2>&1; then
-			echo "Package info not found, trying apt update"
-			$SUDO apt -qq update >/dev/null
-		fi
-        $SUDO apt install -qqy python3-venv >/dev/null 2>&1
+        # Always update first: container images often ship without package
+        # lists, and there `apt info python3-venv` still succeeds (python3
+        # suggests the package, so apt knows its name) while installing fails.
+        if ! $SUDO apt-get update -qq >/dev/null; then
+            echo "apt-get update failed; trying the install anyway."
+        fi
+        $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -qqy python3-venv >/dev/null
         if ! python3 -m venv $VENV_NAME >/dev/null 2>&1; then
             echo $ENV_ERROR >&2
             exit 1
