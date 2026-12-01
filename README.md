@@ -38,8 +38,8 @@ Navigate to the [**CONFIGURE** tab](https://docs.viam.com/build/configure/) of y
 from viam.components.pose_tracker import PoseTracker
 
 tracker = PoseTracker.from_robot(robot, "my-tracker")
-poses = await tracker.get_poses(body_names=[])       # every detected tag
-poses = await tracker.get_poses(body_names=["0"])    # tag 0 only
+poses = await tracker.get_poses(body_names=[])  # every detected tag
+poses = await tracker.get_poses(body_names=["0"])  # tag 0 only
 ```
 
 The Viam app has no control card for pose trackers. To read the poses there, use the component's **DoCommand**:
