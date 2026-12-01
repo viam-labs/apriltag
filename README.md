@@ -30,6 +30,36 @@ Navigate to the [**CONFIGURE** tab](https://docs.viam.com/build/configure/) of y
 }
 ```
 
+#### Read tag poses
+
+`GetPoses` returns each detected tag's pose in the camera's frame, keyed by tag ID. In Python, `body_names` is required; pass an empty list for every tag:
+
+```python
+from viam.components.pose_tracker import PoseTracker
+
+tracker = PoseTracker.from_robot(robot, "my-tracker")
+poses = await tracker.get_poses(body_names=[])       # every detected tag
+poses = await tracker.get_poses(body_names=["0"])    # tag 0 only
+```
+
+The Viam app has no control card for pose trackers. To read the poses there, use the component's **DoCommand**:
+
+```json
+{"get_poses": []}
+```
+
+List tag IDs as strings to return only those, for example `{"get_poses": ["0", "3"]}`.
+
+The response has one entry per tag, keyed by tag ID:
+
+| Field | Description |
+| ----- | ----------- |
+| `x`, `y`, `z` | The tag's position in the camera's frame, in mm |
+| `o_x`, `o_y`, `o_z`, `theta` | The tag's orientation as an orientation vector, `theta` in degrees |
+| `reference_frame` | The camera's name |
+
+A tag that isn't detected has no entry, so the response is empty when no tag is in view. The camera must report intrinsic parameters.
+
 ### Vision detector + detections-to-segments
 
 Use **`viam:apriltag:vision`** for native 3D detections (set `tag_width_mm`), or wire it into **`viam:vision:detections-to-segments`** as an alternative point-cloud route that works without `tag_width_mm`.
